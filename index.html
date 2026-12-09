@@ -983,30 +983,13 @@
 
       if (properProb >= 60) {
         updateVerdictUI("proper", properProb, "PROPER FORM!", "Your pose matches your trained Proper Smash Form (" + properProb + "% confidence)!");
-      } else {
-        updateVerdictUI("improper", improperProb, "FIX YOUR FORM", "Your pose matches Improper Form (" + improperProb + "%) — lift your elbow & reach higher!");
-      }
-    }
-
-    // Draw Keypoints & Skeleton Overlay on Canvas (Self-contained so it never fails)
+    // Draw Keypoints & Skeleton Overlay on Canvas (Blue dots & sky-blue lines)
     function drawPoseSkeleton(pose) {
       if (!pose || !pose.keypoints) return;
       const minConfidence = 0.35;
       const kpMap = {};
 
-      pose.keypoints.forEach(kp => {
-        kpMap[kp.part] = kp;
-        if (kp.score >= minConfidence) {
-          ctx.beginPath();
-          ctx.arc(kp.position.x, kp.position.y, 6, 0, 2 * Math.PI);
-          ctx.fillStyle = "#facc15";
-          ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = "#0f172a";
-          ctx.stroke();
-        }
-      });
-
+      // Draw blue skeleton bone lines first so blue joint dots sit cleanly on top
       const connections = [
         ["leftShoulder", "rightShoulder"],
         ["leftShoulder", "leftElbow"],
@@ -1018,8 +1001,12 @@
         ["leftHip", "rightHip"]
       ];
 
+      pose.keypoints.forEach(kp => {
+        kpMap[kp.part] = kp;
+      });
+
       ctx.lineWidth = 4;
-      ctx.strokeStyle = "#22c55e";
+      ctx.strokeStyle = "#38bdf8";
       connections.forEach(pair => {
         const a = kpMap[pair[0]];
         const b = kpMap[pair[1]];
@@ -1027,6 +1014,19 @@
           ctx.beginPath();
           ctx.moveTo(a.position.x, a.position.y);
           ctx.lineTo(b.position.x, b.position.y);
+          ctx.stroke();
+        }
+      });
+
+      // Draw bright blue dots on each detected body joint
+      pose.keypoints.forEach(kp => {
+        if (kp.score >= minConfidence) {
+          ctx.beginPath();
+          ctx.arc(kp.position.x, kp.position.y, 7, 0, 2 * Math.PI);
+          ctx.fillStyle = "#0284c7";
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = "#ffffff";
           ctx.stroke();
         }
       });
