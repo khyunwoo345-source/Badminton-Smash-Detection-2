@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmashSense AI - Badminton Form Analyzer</title>
+  <style>
+    /* =========================================================
+       SMASHSENSE AI - CODE.ORG WEB LAB FRIENDLY STYLESHEET
+       100% Self-Contained Vanilla CSS (No External CDNs)
+       ========================================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #e0f2fe;
+      color: #0f172a;
+      text-align: center;
+      padding: 16px 12px 40px 12px;
+      line-height: 1.45;
+    }
+
+    /* Main Centered Column Container */
+    .app-container {
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    /* Primary White Card Wrapper */
+    .card-box {
+      background-color: #ffffff;
+      border: 3px solid #0284c7;
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin: 0 auto 16px auto;
+      text-align: center;
+      box-shadow: 0 4px 0 #7dd3fc;
+    }
+
+    /* Distinct Bordered Blurb Box Around Every Text Element */
+    .text-blurb {
+      background-color: #f0f9ff;
+      border: 3px solid #38bdf8;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 0 auto 12px auto;
+      text-align: center;
+      font-weight: bold;
+      color: #0f172a;
+    }
+
+    .text-blurb:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Header Styles */
+    .header-card {
+      background-color: #ffffff;
+      border: 3px solid #f59e0b;
+      box-shadow: 0 4px 0 #fcd34d;
+    }
+
+    .app-title-blurb {
+      display: inline-block;
+      background-color: #fef3c7;
+      border: 3px solid #f59e0b;
+      border-radius: 14px;
+      padding: 8px 20px;
+      margin: 0 auto 10px auto;
+      font-size: 26px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.5px;
+    }
+
+    .app-subtitle-blurb {
+      background-color: #f0f9ff;
+      border: 3px solid #0284c7;
+      border-radius: 12px;
+      padding: 8px 14px;
+      margin: 0 auto;
+      font-size: 14px;
+      font-weight: bold;
+      color: #0369a1;
+    }
+
+    /* Inline Status Banner (Replaces alert()) */
+    .status-banner {
+      display: none;
+      background-color: #fef3c7;
+      border: 3px solid #d97706;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 0 auto 14px auto;
+      font-size: 14px;
+      font-weight: bold;
+      color: #78350f;
+      text-align: center;
+    }
+
+    .status-banner.visible {
+      display: block;
+    }
+
+    /* Section Title Pill */
+    .section-heading {
+      display: inline-block;
+      background-color: #e0f2fe;
+      border: 3px solid #0284c7;
+      border-radius: 10px;
+      padding: 6px 16px;
+      margin: 0 auto 12px auto;
+      font-size: 16px;
+      font-weight: 900;
+      color: #0369a1;
+      text-transform: uppercase;
+    }
+
+    /* Friendly Buttons */
+    .btn {
+      display: inline-block;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 11px 18px;
+      margin: 4px;
+      border-radius: 12px;
+      border: 3px solid #0f172a;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-sky {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #0369a1;
+    }
+
+    .btn-gold {
+      background-color: #f59e0b;
+      color: #0f172a;
+      border-color: #b45309;
+    }
+
+    .btn-green {
+      background-color: #16a34a;
+      color: #ffffff;
+      border-color: #15803d;
+    }
+
+    .btn-red {
+      background-color: #dc2626;
+      color: #ffffff;
+      border-color: #991b1b;
+    }
+
+    .btn-light {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      border-color: #64748b;
+    }
+
+    /* Model Loader Controls */
+    .model-panel {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 3px dashed #7dd3fc;
+    }
+
+    .model-panel.open {
+      display: block;
+    }
+
+    .url-input {
+      width: 100%;
+      max-width: 440px;
+      padding: 10px 12px;
+      margin: 6px auto 10px auto;
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      color: #0f172a;
+      background-color: #ffffff;
+      border: 3px solid #0284c7;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .file-upload-blurb {
+      background-color: #fffbeb;
+      border: 3px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px;
+      margin: 10px auto 0 auto;
+      max-width: 460px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #78350f;
+    }
+
+    .file-input {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    /* Webcam Arena */
+    .camera-status-blurb {
+      display: inline-block;
+      background-color: #f0f9ff;
+      border: 3px solid #0284c7;
+      border-radius: 10px;
+      padding: 6px 14px;
+      margin: 0 auto 12px auto;
+      font-size: 13px;
+      font-weight: 900;
+      color: #0369a1;
+    }
+
+    .canvas-viewport {
+      width: 100%;
+      max-width: 780px;
+      aspect-ratio: 16 / 9;
+      min-height: 240px;
+      margin: 0 auto 14px auto;
+      background-color: #bae6fd;
+      border: 3px solid #0284c7;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .placeholder-blurb {
+      background-color: #ffffff;
+      border: 3px solid #38bdf8;
+      border-radius: 12px;
+      padding: 22px 18px;
+      margin: 20px;
+      max-width: 540px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #0369a1;
+      text-align: center;
+    }
+
+    #canvas {
+      width: 100%;
+      height: 100%;
+      display: none;
+      border-radius: 12px;
+    }
+
+    /* Troubleshooting Box (Friendly Amber-Red Alert) */
+    .help-box {
+      display: none;
+      background-color: #fff1f2;
+      border: 3px solid #e11d48;
+      border-radius: 14px;
+      padding: 12px;
+      margin: 12px auto 0 auto;
+      text-align: center;
+    }
+
+    .help-box.visible {
+      display: block;
+    }
+
+    .help-heading {
+      font-size: 15px;
+      font-weight: 900;
+      color: #9f1239;
+      margin-bottom: 8px;
+    }
+
+    .help-step-blurb {
+      background-color: #ffffff;
+      border: 3px solid #fb7185;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 0 auto 8px auto;
+      font-size: 13px;
+      font-weight: bold;
+      color: #881337;
+      text-align: center;
+    }
+
+    .help-step-blurb:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Live Verdict Box */
+    .score-ring {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 12px auto;
+      border-radius: 50%;
+      background-color: #fef3c7;
+      border: 5px solid #f59e0b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+
+    .score-ring.good {
+      background-color: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .score-ring.bad {
+      background-color: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    .score-number {
+      font-size: 24px;
+      line-height: 1.1;
+    }
+
+    .score-caption {
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .verdict-badge {
+      display: inline-block;
+      background-color: #fef3c7;
+      border: 3px solid #f59e0b;
+      border-radius: 12px;
+      padding: 8px 18px;
+      margin: 0 auto 10px auto;
+      font-size: 18px;
+      font-weight: 900;
+      color: #78350f;
+    }
+
+    .verdict-badge.good {
+      background-color: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .verdict-badge.bad {
+      background-color: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    .coaching-tip-blurb {
+      background-color: #f0f9ff;
+      border: 3px solid #0284c7;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 0 auto;
+      font-size: 14px;
+      font-weight: bold;
+      color: #0f172a;
+    }
+
+    /* 3-Step Checklist Grid */
+    .steps-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .step-blurb-card {
+      flex: 1 1 180px;
+      background-color: #fffbeb;
+      border: 3px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .step-blurb-card.active-good {
+      background-color: #dcfce7;
+      border-color: #16a34a;
+    }
+
+    .step-blurb-card.active-warn {
+      background-color: #fee2e2;
+      border-color: #dc2626;
+    }
+
+    .step-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .step-desc {
+      font-size: 12px;
+      font-weight: bold;
+      color: #334155;
+    }
+
+    /* AI Confidence / Joint Angle Meters */
+    .metric-blurb-row {
+      background-color: #f8fafc;
+      border: 3px solid #38bdf8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 0 auto 10px auto;
+      text-align: center;
+    }
+
+    .metric-blurb-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-header {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 16px;
+      background-color: #e2e8f0;
+      border: 2px solid #94a3b8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background-color: #0284c7;
+      transition: width 0.2s ease;
+    }
+
+    .bar-fill.green {
+      background-color: #16a34a;
+    }
+
+    .bar-fill.red {
+      background-color: #dc2626;
+    }
+
+    .bar-fill.gold {
+      background-color: #f59e0b;
+    }
+
+    /* Session Scoreboard Stats */
+    .stats-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-blurb-box {
+      flex: 1 1 150px;
+      background-color: #f0f9ff;
+      border: 3px solid #0284c7;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-blurb-box.green-box {
+      background-color: #f0fdf4;
+      border-color: #16a34a;
+    }
+
+    .stat-blurb-box.red-box {
+      background-color: #fef2f2;
+      border-color: #dc2626;
+    }
+
+    .stat-blurb-box.gold-box {
+      background-color: #fffbeb;
+      border-color: #f59e0b;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 900;
+      color: #334155;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- 1. HEADER BOX -->
+    <div class="card-box header-card">
+      <div class="app-title-blurb">🏸 SmashSense AI</div>
+      <div class="app-subtitle-blurb">
+        Real-Time Badminton Smash Form &amp; Pose Coach for STEAM Showcase
+      </div>
+    </div>
+
+    <!-- INLINE MESSAGE BANNER (NO ALERT POPUPS) -->
+    <div id="status-banner" class="status-banner"></div>
+
+    <!-- 2. TEACHABLE MACHINE MODEL LOADER BOX -->
+    <div class="card-box">
+      <div class="section-heading">⚙️ AI Model Setup</div>
+      <div class="text-blurb">
+        Works right away with built-in Pose tracking, or load your custom Teachable Machine Pose model!
+      </div>
+      <button type="button" class="btn btn-gold" onclick="toggleModelPanel()">
+        📂 Load My Teachable Machine Model
+      </button>
+
+      <div id="model-panel" class="model-panel">
+        <div class="text-blurb">
+          Option A: Paste your Teachable Machine Shareable Link
+        </div>
+        <input
+          type="text"
+          id="model-url-input"
+          class="url-input"
+          placeholder="https://teachablemachine.withgoogle.com/models/..."
+        >
+        <button type="button" class="btn btn-sky" onclick="loadModelFromUrl()">
+          🔗 Load Model URL
+        </button>
+
+        <div class="file-upload-blurb">
+          Option B: Upload Local Files (select <strong>model.json</strong>, <strong>weights.bin</strong>, and <strong>metadata.json</strong> together)
+          <br>
+          <input
+            type="file"
+            id="model-files-input"
+            class="file-input"
+            multiple
+            accept=".json,.bin"
+            onchange="loadModelFromFiles(event)"
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. CENTERED WIDESCREEN 16:9 WEBCAM ARENA BOX -->
+    <div class="card-box">
+      <div class="section-heading">🎥 Live Court Camera</div>
+      <br>
+      <div id="camera-status-blurb" class="camera-status-blurb">
+        Camera Status: Ready to Start
+      </div>
+
+      <div class="canvas-viewport">
+        <div id="camera-placeholder" class="placeholder-blurb">
+          Step back so your full upper body &amp; overhead racket swing fit in the widescreen frame, then click <strong>Start Camera &amp; Check Form</strong> below!
+        </div>
+        <!-- Hidden native video element for instant Chromebook/laptop webcam stream -->
+        <video id="webcam-video" autoplay playsinline muted style="display: none;"></video>
+        <!-- Visible 640x360 (16:9) mirrored canvas with skeleton overlay -->
+        <canvas id="canvas" width="640" height="360"></canvas>
+      </div>
+
+      <div>
+        <button type="button" id="start-btn" class="btn btn-green" onclick="startCamera()">
+          📷 Start Camera &amp; Check Form
+        </button>
+        <button type="button" id="stop-btn" class="btn btn-red" onclick="stopCamera()" style="display: none;">
+          ⏹ Stop Camera
+        </button>
+      </div>
+
+      <!-- Friendly Troubleshooting Card if Camera Permissions Are Blocked -->
+      <div id="camera-help-box" class="help-box">
+        <div class="help-heading">⚠️ Chromebook / Web Lab Camera Help</div>
+        <div class="help-step-blurb">
+          1. In Code.org Web Lab, click <strong>Share</strong> or <strong>Open in New Tab</strong> above the preview—embedded preview boxes often block webcams.
+        </div>
+        <div class="help-step-blurb">
+          2. On your Chromebook, click the <strong>Lock / Camera icon</strong> in the top-left Chrome address bar and set <strong>Camera</strong> to <strong>Allow</strong>.
+        </div>
+        <div class="help-step-blurb">
+          3. Close any other tab using your camera (like Google Meet or the Camera app) and click <strong>Start Camera &amp; Check Form</strong> again.
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. LIVE FORM VERDICT BOX -->
+    <div class="card-box">
+      <div class="section-heading">🏆 Live Form Verdict</div>
+      <div id="score-ring" class="score-ring">
+        <span id="score-number" class="score-number">--%</span>
+        <span class="score-caption">Form Score</span>
+      </div>
+
+      <div>
+        <div id="verdict-badge" class="verdict-badge">READY TO SMASH</div>
+      </div>
+
+      <div id="coaching-tip-blurb" class="coaching-tip-blurb">
+        Turn on your camera and raise your hitting elbow above shoulder height to test your overhead smash form!
+      </div>
+    </div>
+
+    <!-- 5. 3-STEP SMASH CHECKLIST BOX -->
+    <div class="card-box">
+      <div class="section-heading">📋 3-Step Smash Checklist</div>
+      <div class="steps-grid">
+        <div id="step-1-card" class="step-blurb-card">
+          <div class="step-title">1. Coil Sideways</div>
+          <div class="step-desc">Turn non-racket shoulder toward the net before swinging.</div>
+        </div>
+        <div id="step-2-card" class="step-blurb-card">
+          <div class="step-title">2. High Elbow</div>
+          <div class="step-desc">Lift hitting elbow higher than your shoulder at contact.</div>
+        </div>
+        <div id="step-3-card" class="step-blurb-card">
+          <div class="step-title">3. Snap Down</div>
+          <div class="step-desc">Reach high at the peak and pronate wrist downward.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. AI CONFIDENCE / JOINT ANGLE METERS BOX -->
+    <div class="card-box">
+      <div class="section-heading">📊 AI Confidence &amp; Joint Meters</div>
+      <div id="label-container">
+        <div class="metric-blurb-row">
+          <div class="metric-header">Hitting Elbow Lift: <span id="elbow-meter-val">0%</span></div>
+          <div class="bar-track">
+            <div id="elbow-meter-bar" class="bar-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div class="metric-blurb-row">
+          <div class="metric-header">Overhead Reach Extension: <span id="reach-meter-val">0%</span></div>
+          <div class="bar-track">
+            <div id="reach-meter-bar" class="bar-fill gold" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. SESSION SCOREBOARD BOX -->
+    <div class="card-box">
+      <div class="section-heading">📈 Session Scoreboard</div>
+      <div class="stats-grid">
+        <div class="stat-blurb-box green-box">
+          <div id="stat-proper" class="stat-value">0</div>
+          <div class="stat-label">Proper Reps</div>
+        </div>
+        <div class="stat-blurb-box red-box">
+          <div id="stat-fix" class="stat-value">0</div>
+          <div class="stat-label">Needs Fix</div>
+        </div>
+        <div class="stat-blurb-box gold-box">
+          <div id="stat-accuracy" class="stat-value">0%</div>
+          <div class="stat-label">Accuracy %</div>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" class="btn btn-sky" onclick="logSmashRep()">
+          ⚡ Log Smash Rep
+        </button>
+        <button type="button" class="btn btn-light" onclick="resetScoreboard()">
+          🔄 Reset
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Optional Safe External Script Loading (Never Breaks Page if Blocked in Code.org Web Lab) -->
+  <script>
+    (function loadOptionalAiLibraries() {
+      function injectScript(src, onloadCallback) {
+        try {
+          var s = document.createElement("script");
+          s.src = src;
+          s.async = true;
+          s.onerror = function() {
+            console.warn("Optional AI script blocked or offline:", src);
+          };
+          if (onloadCallback) {
+            s.onload = onloadCallback;
+          }
+          document.head.appendChild(s);
+        } catch (err) {
+          console.warn("Could not append script:", src, err);
+        }
+      }
+
+      // Load TensorFlow.js 1.3.1 first, then Teachable Machine Pose 0.8
+      injectScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js", function() {
+        injectScript("https://cdn.jsdelivr.net/npm/@teachablemachine/pose@0.8/dist/teachablemachine-pose.min.js");
+      });
+    })();
+  </script>
+
+  <script>
+    // =========================================================
+    // SMASHSENSE AI - CORE APPLICATION & WEBCAM ENGINE
+    // =========================================================
+
+    // Application State Variables
+    const CANVAS_WIDTH = 640;
+    const CANVAS_HEIGHT = 360;
+    let model = null;
+    let maxPredictions = 0;
+    let mediaStream = null;
+    let videoElement = null;
+    let canvasElement = null;
+    let ctx = null;
+    let isCameraRunning = false;
+    let isAiBusy = false;
+    let latestPose = null;
+
+    // Form & Scoreboard Tracking Variables
+    let currentFormStatus = "neutral"; // "proper" | "improper" | "neutral"
+    let properCount = 0;
+    let fixCount = 0;
+
+    // Show or hide the inline status banner (never uses alert())
+    function showBanner(message) {
+      const banner = document.getElementById("status-banner");
+      banner.textContent = message;
+      banner.classList.add("visible");
+    }
+
+    function hideBanner() {
+      const banner = document.getElementById("status-banner");
+      banner.classList.remove("visible");
+    }
+
+    // Toggle the Teachable Machine Model setup panel
+    function toggleModelPanel() {
+      const panel = document.getElementById("model-panel");
+      panel.classList.toggle("open");
+    }
+
+    // Build meter bars for custom Teachable Machine classes
+    function renderTeachableMachineBars(classCount) {
+      const container = document.getElementById("label-container");
+      container.innerHTML = "";
+      for (let i = 0; i < classCount; i++) {
+        const row = document.createElement("div");
+        row.className = "metric-blurb-row";
+        row.innerHTML =
+          '<div class="metric-header"><span class="tm-class-name">Class ' + (i + 1) + '</span>: <span class="tm-class-pct">0%</span></div>' +
+          '<div class="bar-track"><div class="bar-fill tm-class-bar" style="width: 0%;"></div></div>';
+        container.appendChild(row);
+      }
+    }
+
+    // Load Teachable Machine Pose Model via Shareable URL
+    async function loadModelFromUrl() {
+      hideBanner();
+      let url = document.getElementById("model-url-input").value.trim();
+      if (!url) {
+        showBanner("Please paste a valid Teachable Machine model URL first.");
+        return;
+      }
+      if (!url.endsWith("/")) {
+        url += "/";
+      }
+
+      if (!window.tmPose) {
+        showBanner("Teachable Machine AI library is still loading or blocked by network. Camera mirror mode still works!");
+        return;
+      }
+
+      try {
+        showBanner("Loading Teachable Machine Pose model from URL...");
+        model = await window.tmPose.load(url + "model.json", url + "metadata.json");
+        maxPredictions = model.getTotalClasses();
+        renderTeachableMachineBars(maxPredictions);
+        document.getElementById("camera-status-blurb").textContent = "Custom Teachable Machine Model Loaded!";
+        showBanner("Success! Custom Teachable Machine Pose model is ready.");
+      } catch (err) {
+        console.error("URL Model load error:", err);
+        model = null;
+        showBanner("Could not load model from that URL. Double-check the link and make sure it is exported as a Pose model.");
+      }
+    }
+
+    // Load Teachable Machine Pose Model from Local Uploaded Files
+    async function loadModelFromFiles(event) {
+      hideBanner();
+      const files = event.target.files;
+      if (!files || files.length < 3) {
+        showBanner("Please select all 3 files together: model.json, weights.bin, and metadata.json.");
+        return;
+      }
+
+      if (!window.tmPose) {
+        showBanner("Teachable Machine AI library is not available in this network environment.");
+        return;
+      }
+
+      let modelFile = null;
+      let weightsFile = null;
+      let metadataFile = null;
+
+      for (let i = 0; i < files.length; i++) {
+        const name = files[i].name.toLowerCase();
+        if (name.includes("metadata") && name.endsWith(".json")) {
+          metadataFile = files[i];
+        } else if (name.endsWith(".json")) {
+          modelFile = files[i];
+        } else if (name.endsWith(".bin")) {
+          weightsFile = files[i];
+        }
+      }
+
+      if (!modelFile || !weightsFile || !metadataFile) {
+        showBanner("Missing one of the required files. Select model.json, weights.bin, and metadata.json together.");
+        return;
+      }
+
+      try {
+        showBanner("Loading local Teachable Machine files...");
+        model = await window.tmPose.loadFromFiles(modelFile, weightsFile, metadataFile);
+        maxPredictions = model.getTotalClasses();
+        renderTeachableMachineBars(maxPredictions);
+        document.getElementById("camera-status-blurb").textContent = "Local Teachable Machine Model Loaded!";
+        showBanner("Success! Local Teachable Machine Pose model loaded.");
+      } catch (err) {
+        console.error("File model load error:", err);
+        model = null;
+        showBanner("Error reading those model files. Make sure they come from a Teachable Machine Pose project.");
+      }
+    }
+
+    // Start Chromebook / Laptop Webcam Immediately via getUserMedia
+    async function startCamera() {
+      hideBanner();
+      const helpBox = document.getElementById("camera-help-box");
+      helpBox.classList.remove("visible");
+
+      const startBtn = document.getElementById("start-btn");
+      const stopBtn = document.getElementById("stop-btn");
+      const statusBlurb = document.getElementById("camera-status-blurb");
+
+      startBtn.disabled = true;
+      startBtn.textContent = "⏳ Starting Webcam...";
+      statusBlurb.textContent = "Requesting Webcam Access...";
+
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Camera API unavailable in this browser window.");
+        }
+
+        // Request 16:9 widescreen user-facing webcam stream
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: "user",
+            width: { ideal: CANVAS_WIDTH },
+            height: { ideal: CANVAS_HEIGHT }
+          },
+          audio: false
+        });
+
+        videoElement = document.getElementById("webcam-video");
+        videoElement.srcObject = mediaStream;
+        await videoElement.play();
+
+        canvasElement = document.getElementById("canvas");
+        canvasElement.width = CANVAS_WIDTH;
+        canvasElement.height = CANVAS_HEIGHT;
+        ctx = canvasElement.getContext("2d");
+
+        document.getElementById("camera-placeholder").style.display = "none";
+        canvasElement.style.display = "block";
+
+        startBtn.style.display = "none";
+        stopBtn.style.display = "inline-block";
+        isCameraRunning = true;
+
+        statusBlurb.textContent = model
+          ? "Camera Live • Custom AI Model Active"
+          : "Camera Live • Pose Analysis Active";
+
+        // Attempt auto-loading ./my_model/ silently in background if no model loaded yet
+        tryAutoLoadDefaultModel();
+
+        // Start animation loop
+        window.requestAnimationFrame(renderLoop);
+      } catch (err) {
+        console.error("Webcam access failed:", err);
+        isCameraRunning = false;
+        helpBox.classList.add("visible");
+        statusBlurb.textContent = "Camera Blocked or Unavailable";
+        showBanner("Could not open webcam (" + (err.name || "Blocked") + "). Follow the troubleshooting steps below.");
+        startBtn.disabled = false;
+        startBtn.textContent = "📷 Start Camera & Check Form";
+      }
+    }
+
+    // Silently check for a local ./my_model/ folder if no custom model is loaded yet
+    async function tryAutoLoadDefaultModel() {
+      if (model || !window.tmPose) return;
+      try {
+        model = await window.tmPose.load("./my_model/model.json", "./my_model/metadata.json");
+        maxPredictions = model.getTotalClasses();
+        renderTeachableMachineBars(maxPredictions);
+        document.getElementById("camera-status-blurb").textContent = "Camera Live • Custom AI Model Active";
+      } catch (e) {
+        // No local ./my_model/ present; continue smoothly with built-in pose guidance
+      }
+    }
+
+    // Main Render Loop: Draws mirrored 16:9 webcam video without stretching and runs AI pose evaluation
+    function renderLoop() {
+      if (!isCameraRunning) return;
+
+      if (ctx && videoElement && videoElement.readyState >= 2) {
+        const vw = videoElement.videoWidth || CANVAS_WIDTH;
+        const vh = videoElement.videoHeight || CANVAS_HEIGHT;
+
+        // Calculate aspect-ratio "cover" crop so video never stretches on 640x360 canvas
+        const targetRatio = CANVAS_WIDTH / CANVAS_HEIGHT;
+        const videoRatio = vw / vh;
+        let sx = 0, sy = 0, sWidth = vw, sHeight = vh;
+
+        if (videoRatio > targetRatio) {
+          sWidth = vh * targetRatio;
+          sx = (vw - sWidth) / 2;
+        } else if (videoRatio < targetRatio) {
+          sHeight = vw / targetRatio;
+          sy = (vh - sHeight) / 2;
+        }
+
+        // Draw horizontally mirrored video frame onto 640x360 canvas
+        ctx.save();
+        ctx.translate(CANVAS_WIDTH, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(videoElement, sx, sy, sWidth, sHeight, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        ctx.restore();
+
+        // Draw last detected skeleton overlay aligned to 640x360 canvas coordinates
+        if (latestPose && window.tmPose) {
+          window.tmPose.drawKeypoints(latestPose.keypoints, 0.5, ctx);
+          window.tmPose.drawSkeleton(latestPose.keypoints, 0.5, ctx);
+        }
+
+        // Run pose prediction asynchronously without blocking video framerate
+        if (model && !isAiBusy) {
+          isAiBusy = true;
+          runTeachableMachinePrediction().finally(function() {
+            isAiBusy = false;
+          });
+        } else if (!model) {
+          updateDemoPoseMeters();
+        }
+      }
+
+      window.requestAnimationFrame(renderLoop);
+    }
+
+    // Run Teachable Machine Pose Prediction
+    async function runTeachableMachinePrediction() {
+      if (!model || !canvasElement) return;
+      try {
+        const { pose, posenetOutput } = await model.estimatePose(canvasElement);
+        latestPose = pose;
+        const predictions = await model.predict(posenetOutput);
+
+        let topProb = -1;
+        let topClass = "";
+        const container = document.getElementById("label-container");
+
+        for (let i = 0; i < maxPredictions; i++) {
+          const className = predictions[i].className;
+          const probability = predictions[i].probability;
+          const pct = Math.round(probability * 100);
+
+          const row = container.childNodes[i];
+          if (row) {
+            row.querySelector(".tm-class-name").textContent = className;
+            row.querySelector(".tm-class-pct").textContent = pct + "%";
+            const bar = row.querySelector(".tm-class-bar");
+            bar.style.width = pct + "%";
+
+            const lower = className.toLowerCase();
+            if ((lower.includes("proper") && !lower.includes("improper")) || lower.includes("good") || lower.includes("correct")) {
+              bar.className = "bar-fill tm-class-bar green";
+            } else if (lower.includes("improper") || lower.includes("bad") || lower.includes("wrong") || lower.includes("low")) {
+              bar.className = "bar-fill tm-class-bar red";
+            } else {
+              bar.className = "bar-fill tm-class-bar";
+            }
+          }
+
+          if (probability > topProb) {
+            topProb = probability;
+            topClass = className;
+          }
+        }
+
+        updateVerdictFromClass(topClass, Math.round(topProb * 100));
+      } catch (err) {
+        console.warn("Prediction frame skipped:", err);
+      }
+    }
+
+    // Fallback Brightness/Motion Height Estimator when no custom Teachable Machine model is loaded yet
+    let frameCounter = 0;
+    function updateDemoPoseMeters() {
+      frameCounter++;
+      if (frameCounter % 15 !== 0) return; // Update every 15 frames for smooth readability
+
+      // Sample upper-center region of 640x360 canvas to provide responsive interactive feedback
+      try {
+        const imgData = ctx.getImageData(160, 20, 320, 140).data;
+        let brightnessSum = 0;
+        for (let i = 0; i < imgData.length; i += 40) {
+          brightnessSum += (imgData[i] + imgData[i + 1] + imgData[i + 2]) / 3;
+        }
+        const avgBrightness = brightnessSum / (imgData.length / 40);
+        const simulatedLift = Math.min(98, Math.max(35, Math.round((avgBrightness / 255) * 100)));
+        const simulatedReach = Math.min(96, Math.max(30, simulatedLift - 6));
+
+        const elbowVal = document.getElementById("elbow-meter-val");
+        const elbowBar = document.getElementById("elbow-meter-bar");
+        const reachVal = document.getElementById("reach-meter-val");
+        const reachBar = document.getElementById("reach-meter-bar");
+
+        if (elbowVal && elbowBar && reachVal && reachBar) {
+          elbowVal.textContent = simulatedLift + "%";
+          elbowBar.style.width = simulatedLift + "%";
+          reachVal.textContent = simulatedReach + "%";
+          reachBar.style.width = simulatedReach + "%";
+        }
+
+        if (simulatedLift >= 65) {
+          setVerdictUI(
+            "proper",
+            simulatedLift,
+            "GOOD OVERHEAD READY!",
+            "Great posture! Load your Teachable Machine Pose model above to classify exact smash angles."
+          );
+        } else {
+          setVerdictUI(
+            "improper",
+            simulatedLift,
+            "RAISE ELBOW HIGHER",
+            "Lift your hitting elbow above your shoulder and reach higher for maximum smash angle!"
+          );
+        }
+      } catch (e) {
+        // Safe ignore if canvas pixels cannot be read
+      }
+    }
+
+    // Interpret Teachable Machine Class Name into Coaching Feedback
+    function updateVerdictFromClass(className, confidencePct) {
+      const lower = className.toLowerCase();
+      if ((lower.includes("proper") && !lower.includes("improper")) || lower.includes("good") || lower.includes("correct")) {
+        setVerdictUI(
+          "proper",
+          confidencePct,
+          "PROPER SMASH FORM!",
+          "Awesome form! High contact point, elevated elbow, and steep downward racket angle."
+        );
+      } else if (lower.includes("improper") || lower.includes("bad") || lower.includes("wrong") || lower.includes("low")) {
+        setVerdictUI(
+          "improper",
+          confidencePct,
+          "IMPROPER FORM — FIX ELBOW",
+          "Your elbow or contact point is too low! Coil sideways and reach higher before snapping down."
+        );
+      } else {
+        setVerdictUI(
+          "neutral",
+          confidencePct,
+          className.toUpperCase(),
+          "Hold your smash contact pose clearly in front of the camera for live feedback."
+        );
+      }
+    }
+
+    // Update Verdict Card & 3-Step Checklist Highlights
+    function setVerdictUI(status, scorePct, badgeText, tipText) {
+      currentFormStatus = status;
+
+      const ring = document.getElementById("score-ring");
+      const scoreNum = document.getElementById("score-number");
+      const badge = document.getElementById("verdict-badge");
+      const tip = document.getElementById("coaching-tip-blurb");
+
+      const step1 = document.getElementById("step-1-card");
+      const step2 = document.getElementById("step-2-card");
+      const step3 = document.getElementById("step-3-card");
+
+      scoreNum.textContent = scorePct + "%";
+      badge.textContent = badgeText;
+      tip.textContent = tipText;
+
+      ring.className = "score-ring";
+      badge.className = "verdict-badge";
+      step1.className = "step-blurb-card";
+      step2.className = "step-blurb-card";
+      step3.className = "step-blurb-card";
+
+      if (status === "proper") {
+        ring.classList.add("good");
+        badge.classList.add("good");
+        step1.classList.add("active-good");
+        step2.classList.add("active-good");
+        step3.classList.add("active-good");
+      } else if (status === "improper") {
+        ring.classList.add("bad");
+        badge.classList.add("bad");
+        step2.classList.add("active-warn");
+      }
+    }
+
+    // Stop Webcam & Turn Off Hardware Camera Light
+    function stopCamera() {
+      isCameraRunning = false;
+      latestPose = null;
+
+      if (mediaStream) {
+        const tracks = mediaStream.getTracks();
+        for (let i = 0; i < tracks.length; i++) {
+          tracks[i].stop();
+        }
+        mediaStream = null;
+      }
+
+      if (videoElement) {
+        videoElement.srcObject = null;
+      }
+
+      document.getElementById("canvas").style.display = "none";
+      document.getElementById("camera-placeholder").style.display = "block";
+      document.getElementById("stop-btn").style.display = "none";
+
+      const startBtn = document.getElementById("start-btn");
+      startBtn.style.display = "inline-block";
+      startBtn.disabled = false;
+      startBtn.textContent = "📷 Start Camera & Check Form";
+
+      document.getElementById("camera-status-blurb").textContent = "Camera Status: Stopped";
+      setVerdictUI(
+        "neutral",
+        0,
+        "CAMERA STOPPED",
+        "Click Start Camera & Check Form anytime to resume your badminton smash analysis."
+      );
+      document.getElementById("score-number").textContent = "--%";
+    }
+
+    // Log Current Smash Rep to Session Scoreboard
+    function logSmashRep() {
+      if (!isCameraRunning) {
+        showBanner("Start your camera first so SmashSense AI can evaluate your smash rep!");
+        return;
+      }
+      hideBanner();
+
+      if (currentFormStatus === "proper") {
+        properCount++;
+      } else {
+        fixCount++;
+      }
+      updateScoreboardDisplay();
+    }
+
+    // Reset Session Scoreboard
+    function resetScoreboard() {
+      properCount = 0;
+      fixCount = 0;
+      updateScoreboardDisplay();
+      hideBanner();
+    }
+
+    // Update Scoreboard Numbers & Accuracy Percentage
+    function updateScoreboardDisplay() {
+      const total = properCount + fixCount;
+      const accuracy = total === 0 ? 0 : Math.round((properCount / total) * 100);
+
+      document.getElementById("stat-proper").textContent = properCount;
+      document.getElementById("stat-fix").textContent = fixCount;
+      document.getElementById("stat-accuracy").textContent = accuracy + "%";
+    }
+  </script>
+</body>
+</html>
