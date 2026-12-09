@@ -241,6 +241,12 @@
       border-color: #64748b;
     }
 
+    .btn-purple {
+      background-color: #8b5cf6;
+      color: #ffffff;
+      border-color: #5b21b6;
+    }
+
     /* Live Score Ring */
     .score-ring {
       width: 124px;
@@ -372,24 +378,17 @@
       margin-bottom: 6px;
     }
 
-    .meter-track {
-      width: 100%;
-      height: 16px;
-      background-color: #bae6fd;
-      border: 2px solid #0284c7;
-      border-radius: 999px;
-      overflow: hidden;
+    /* Interactive Teachable Machine Pose Trainer Grid */
+    .trainer-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin: 10px auto 14px auto;
     }
 
-    .meter-fill {
-      height: 100%;
-      width: 0%;
-      background-color: #16a34a;
-      transition: width 0.2s ease;
-    }
-
-    .stat-blurb-box {
-      flex: 1 1 180px;
+    .trainer-class-card {
+      flex: 1 1 280px;
       background-color: #f0f9ff;
       border: 3px solid #0284c7;
       border-radius: 14px;
@@ -397,82 +396,25 @@
       text-align: center;
     }
 
-    .stat-blurb-box.green-box {
-      background-color: #dcfce7;
+    .trainer-class-card.proper-card {
+      background-color: #f0fdf4;
       border-color: #16a34a;
     }
 
-    .stat-blurb-box.red-box {
-      background-color: #fee2e2;
+    .trainer-class-card.improper-card {
+      background-color: #fef2f2;
       border-color: #dc2626;
     }
 
-    .stat-blurb-box.gold-box {
-      background-color: #fef3c7;
-      border-color: #f59e0b;
-    }
-
-    .stat-value {
-      font-size: 26px;
-      font-weight: 900;
-      color: #0f172a;
-    }
-
-    .stat-label {
-      font-size: 13px;
-      font-weight: 800;
-      color: #334155;
-    }
-
-    /* Model Loader Controls */
-    .model-box {
-      background-color: #f8fafc;
-      border: 3px solid #38bdf8;
-      border-radius: 14px;
-      padding: 12px;
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    .text-input {
-      width: 100%;
-      max-width: 420px;
-      padding: 9px 12px;
-      border: 3px solid #0284c7;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      text-align: center;
-      margin: 6px auto;
-      display: block;
-    }
-
-    /* Chromebook Help Box */
-    .help-box {
-      display: none;
-      margin-top: 12px;
-      background-color: #fef2f2;
-      border: 3px solid #dc2626;
-      border-radius: 14px;
-      padding: 12px;
-    }
-
-    .help-heading {
-      font-size: 15px;
-      font-weight: 900;
-      color: #991b1b;
-      margin-bottom: 8px;
-    }
-
-    .help-step-blurb {
+    .sample-count-badge {
+      display: inline-block;
       background-color: #ffffff;
-      border: 3px solid #f87171;
-      border-radius: 10px;
-      padding: 8px 10px;
+      border: 2px solid #0f172a;
+      border-radius: 8px;
+      padding: 4px 10px;
       font-size: 13px;
-      font-weight: 700;
-      color: #7f1d1d;
-      margin-bottom: 6px;
+      font-weight: 900;
+      margin: 6px 0 8px 0;
     }
   </style>
 </head>
@@ -577,55 +519,47 @@
           <div class="step-title">1. Turn Sideways</div>
           <div class="step-desc">Rotate your non-racket shoulder toward the net to load torso power.</div>
         </div>
-        <div id="step-2-card" class="step-blurb-card">
-          <div class="step-title">2. High Elbow Lift</div>
-          <div class="step-desc">Raise your hitting elbow well above your shoulder before swinging.</div>
+    <!-- 6. TEACHABLE MACHINE POSE TRAINER & MODEL LOADER BOX -->
+    <div class="card-box">
+      <div class="section-heading">🧠 Teachable Machine Pose AI Trainer &amp; Model Loader</div>
+      <div class="subtitle-blurb" style="margin-bottom: 12px;">
+        Train your own Teachable Machine Pose model live right here with your webcam—or load an exported model from <strong>teachablemachine.withgoogle.com/train/pose</strong>!
+      </div>
+
+      <!-- Built-In Live Teachable Machine Pose Trainer -->
+      <div class="trainer-grid">
+        <div class="trainer-class-card proper-card">
+          <div class="step-title">Class 1: Proper Smash Form</div>
+          <div class="step-desc">Hold your proper overhead smash pose &amp; click below to record samples:</div>
+          <div><span id="proper-sample-count" class="sample-count-badge">0 Pose Samples</span></div>
+          <button type="button" class="btn btn-green" onclick="capturePoseSample('proper', 15)">
+            📸 Record 15 Proper Samples
+          </button>
         </div>
-        <div id="step-3-card" class="step-blurb-card">
-          <div class="step-title">3. Full Overhead Reach</div>
-          <div class="step-desc">Strike the shuttle at your highest reach and snap your wrist downward.</div>
+
+        <div class="trainer-class-card improper-card">
+          <div class="step-title">Class 2: Improper Smash Form</div>
+          <div class="step-desc">Hold a low-elbow or flat-arm pose &amp; click below to record samples:</div>
+          <div><span id="improper-sample-count" class="sample-count-badge">0 Pose Samples</span></div>
+          <button type="button" class="btn btn-red" onclick="capturePoseSample('improper', 15)">
+            📸 Record 15 Improper Samples
+          </button>
         </div>
       </div>
-    </div>
 
-    <!-- 4. LIVE AI CLASS CONFIDENCE / JOINT METERS BOX -->
-    <div class="card-box">
-      <div class="section-heading">📊 Live Pose &amp; AI Confidence Meters</div>
-      <div id="label-container">
-        <div class="meter-blurb-box">
-          <div class="meter-header">Waiting for Camera — Start webcam to view live skeleton &amp; AI probabilities</div>
-          <div class="meter-track">
-            <div class="meter-fill" style="width: 0%;"></div>
-          </div>
-        </div>
+      <div style="margin-bottom: 14px;">
+        <button type="button" class="btn btn-purple" onclick="activateCustomPoseClassifier()">
+          🚀 Train &amp; Activate Live Pose AI
+        </button>
+        <button type="button" class="btn btn-light" onclick="clearTrainedSamples()">
+          🗑️ Clear Samples
+        </button>
       </div>
-    </div>
 
-    <!-- 5. SESSION SCOREBOARD BOX -->
-    <div class="card-box">
-      <div class="section-heading">🎯 Smash Practice Scoreboard</div>
-      <div class="three-col-grid">
-        <div class="stat-blurb-box green-box">
-          <div id="stat-proper" class="stat-value">0</div>
-          <div class="stat-label">Proper Form Reps</div>
-        </div>
-        <div class="stat-blurb-box red-box">
-          <div id="stat-fix" class="stat-value">0</div>
-          <div class="stat-label">Needs Fix Reps</div>
-        </div>
-        <div class="stat-blurb-box gold-box">
-          <div id="stat-accuracy" class="stat-value">0%</div>
-          <div class="stat-label">Overall Accuracy</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 6. TEACHABLE MACHINE MODEL SETUP BOX -->
-    <div class="card-box">
-      <div class="section-heading">⚙️ Optional: Load Your Teachable Machine Model</div>
+      <!-- External Teachable Machine URL / File Loader -->
       <div class="model-box">
         <div class="step-desc" style="margin-bottom: 8px;">
-          Built-in PoseNet biomechanics works automatically! To use your custom Teachable Machine Pose model, paste your shareable link or upload your 3 exported files:
+          Already trained on <strong>teachablemachine.withgoogle.com/train/pose</strong>? Paste your model link or upload your 3 exported files (<code>model.json</code>, <code>weights.bin</code>, <code>metadata.json</code>):
         </div>
         <input type="text" id="tm-url-input" class="text-input" placeholder="https://teachablemachine.withgoogle.com/models/YOUR_ID/">
         <button type="button" class="btn btn-sky" onclick="loadCustomModelFromUrl()">🔗 Load URL Model</button>
@@ -646,6 +580,12 @@
     let isCameraRunning = false;
     let animationFrameId = null;
     let mediaStream = null;
+
+    // Built-in Teachable Machine Pose Sample Trainer State
+    let latestDetectedPose = null;
+    let properPoseSamples = [];
+    let improperPoseSamples = [];
+    let isCustomTrainerActive = false;
 
     // Session tracking state
     let currentFormStatus = "neutral"; // "proper", "improper", or "neutral"
@@ -668,6 +608,9 @@
         s.onload = () => resolve();
         s.onerror = () => reject(new Error("Failed to load " + src));
         document.head.appendChild(s);
+      });
+    }
+
     // Load TensorFlow.js, PoseNet, & Teachable Machine Pose in the background
     async function ensureAiLibrariesLoaded() {
       try {
@@ -871,6 +814,180 @@
         if (videoRatio > canvasRatio) {
           sWidth = vh * canvasRatio;
           sx = (vw - sWidth) / 2;
+        } else {
+          sHeight = vw / canvasRatio;
+          sy = (vh - sHeight) / 2;
+        }
+
+        // Draw mirrored video frame
+        ctx.save();
+        ctx.translate(cw, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(videoElement, sx, sy, sWidth, sHeight, 0, 0, cw, ch);
+        ctx.restore();
+
+        // Run Pose Estimation & Classification
+        try {
+          if (customModel) {
+            const { pose, posenetOutput } = await customModel.estimatePose(canvasElement);
+            const prediction = await customModel.predict(posenetOutput);
+            latestDetectedPose = pose;
+            drawPoseSkeleton(pose);
+            handleCustomPredictions(prediction);
+          } else if (fallbackPoseNet) {
+            const pose = await fallbackPoseNet.estimateSinglePose(canvasElement, {
+              flipHorizontal: false
+            });
+            latestDetectedPose = pose;
+            drawPoseSkeleton(pose);
+
+            if (isCustomTrainerActive && properPoseSamples.length > 0 && improperPoseSamples.length > 0) {
+              evaluateTrainedPoseSamples(pose);
+            } else {
+              evaluateBuiltInBiomechanics(pose);
+            }
+          }
+        } catch (poseErr) {
+          // Skip single-frame inference hiccup smoothly
+        }
+      }
+
+      animationFrameId = requestAnimationFrame(renderLoop);
+    }
+
+    // Normalize 17 PoseNet Keypoints (Translation & Scale Invariant) for Teachable Machine Style Training
+    function extractNormalizedPoseVector(pose) {
+      if (!pose || !pose.keypoints) return null;
+      const kpMap = {};
+      pose.keypoints.forEach(kp => { kpMap[kp.part] = kp; });
+
+      const lShoulder = kpMap["leftShoulder"];
+      const rShoulder = kpMap["rightShoulder"];
+      if ((!lShoulder || lShoulder.score < 0.25) && (!rShoulder || rShoulder.score < 0.25)) {
+        return null;
+      }
+
+      const centerX = (lShoulder && rShoulder)
+        ? (lShoulder.position.x + rShoulder.position.x) / 2
+        : (lShoulder ? lShoulder.position.x : rShoulder.position.x);
+      const centerY = (lShoulder && rShoulder)
+        ? (lShoulder.position.y + rShoulder.position.y) / 2
+        : (lShoulder ? lShoulder.position.y : rShoulder.position.y);
+
+      const scale = (lShoulder && rShoulder && lShoulder.score >= 0.25 && rShoulder.score >= 0.25)
+        ? Math.max(30, Math.hypot(lShoulder.position.x - rShoulder.position.x, lShoulder.position.y - rShoulder.position.y))
+        : 80;
+
+      const vector = [];
+      pose.keypoints.forEach(kp => {
+        if (kp.score >= 0.25) {
+          vector.push((kp.position.x - centerX) / scale);
+          vector.push((kp.position.y - centerY) / scale);
+        } else {
+          vector.push(0);
+          vector.push(0);
+        }
+      });
+      return vector;
+    }
+
+    // Record Burst of Pose Samples (Just like Teachable Machine's Hold-to-Record Button)
+    function capturePoseSample(classType, burstCount) {
+      if (!isCameraRunning || !fallbackPoseNet) {
+        setStatusText("Start the camera first before recording pose samples!");
+        return;
+      }
+      let captured = 0;
+      const interval = setInterval(() => {
+        if (latestDetectedPose) {
+          const vec = extractNormalizedPoseVector(latestDetectedPose);
+          if (vec) {
+            if (classType === "proper") {
+              properPoseSamples.push(vec);
+              document.getElementById("proper-sample-count").textContent = properPoseSamples.length + " Pose Samples";
+            } else {
+              improperPoseSamples.push(vec);
+              document.getElementById("improper-sample-count").textContent = improperPoseSamples.length + " Pose Samples";
+            }
+          }
+        }
+        captured++;
+        if (captured >= burstCount) {
+          clearInterval(interval);
+          setStatusText("Recorded " + burstCount + " " + classType + " pose samples!");
+        }
+      }, 80);
+    }
+
+    function activateCustomPoseClassifier() {
+      if (properPoseSamples.length < 3 || improperPoseSamples.length < 3) {
+        setStatusText("Record at least 15 samples for BOTH Proper and Improper classes first!");
+        return;
+      }
+      customModel = null;
+      isCustomTrainerActive = true;
+      setStatusText("Custom Teachable Machine Pose Classifier Active!");
+    }
+
+    function clearTrainedSamples() {
+      properPoseSamples = [];
+      improperPoseSamples = [];
+      isCustomTrainerActive = false;
+      document.getElementById("proper-sample-count").textContent = "0 Pose Samples";
+      document.getElementById("improper-sample-count").textContent = "0 Pose Samples";
+      setStatusText("Cleared custom pose samples (using default biomechanics).");
+    }
+
+    // Compare Live Pose against Recorded Proper vs. Improper Samples (KNN Distance Classifier)
+    function evaluateTrainedPoseSamples(pose) {
+      const currentVec = extractNormalizedPoseVector(pose);
+      if (!currentVec) {
+        updateVerdictUI("neutral", 0, "STEP INTO FRAME", "Step back so your upper body is visible to the Pose AI.");
+        return;
+      }
+
+      function avgTopDistances(samples) {
+        const dists = samples.map(sample => {
+          let sumSq = 0;
+          for (let i = 0; i < currentVec.length; i++) {
+            const diff = currentVec[i] - sample[i];
+            sumSq += diff * diff;
+          }
+          return Math.sqrt(sumSq);
+        });
+        dists.sort((a, b) => a - b);
+        const k = Math.min(5, dists.length);
+        let total = 0;
+        for (let i = 0; i < k; i++) total += dists[i];
+        return total / k;
+      }
+
+      const distProper = avgTopDistances(properPoseSamples);
+      const distImproper = avgTopDistances(improperPoseSamples);
+
+      const invProper = 1 / Math.max(0.05, distProper);
+      const invImproper = 1 / Math.max(0.05, distImproper);
+      const properProb = Math.round((invProper / (invProper + invImproper)) * 100);
+      const improperProb = 100 - properProb;
+
+      const container = document.getElementById("label-container");
+      container.innerHTML =
+        '<div class="meter-blurb-box">' +
+          '<div class="meter-header">Proper Smash Form (Trained AI): ' + properProb + '%</div>' +
+          '<div class="meter-track"><div class="meter-fill" style="width: ' + properProb + '%;"></div></div>' +
+        '</div>' +
+        '<div class="meter-blurb-box">' +
+          '<div class="meter-header">Improper Smash Form (Trained AI): ' + improperProb + '%</div>' +
+          '<div class="meter-track"><div class="meter-fill" style="width: ' + improperProb + '%; background-color: #ef4444;"></div></div>' +
+        '</div>';
+
+      if (properProb >= 60) {
+        updateVerdictUI("proper", properProb, "PROPER FORM!", "Your pose matches your trained Proper Smash Form (" + properProb + "% confidence)!");
+      } else {
+        updateVerdictUI("improper", improperProb, "FIX YOUR FORM", "Your pose matches Improper Form (" + improperProb + "%) — lift your elbow & reach higher!");
+      }
+    }
+
     // Draw Keypoints & Skeleton Overlay on Canvas (Self-contained so it never fails)
     function drawPoseSkeleton(pose) {
       if (!pose || !pose.keypoints) return;
