@@ -378,6 +378,84 @@
       margin-bottom: 6px;
     }
 
+    .meter-track {
+      width: 100%;
+      height: 16px;
+      background-color: #cbd5e1;
+      border: 2px solid #0284c7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background-color: #22c55e;
+      transition: width 0.2s ease;
+    }
+
+    /* Scoreboard Stat Blurb Cards */
+    .stat-blurb-box {
+      flex: 1 1 180px;
+      background-color: #f8fafc;
+      border: 3px solid #0284c7;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-blurb-box.green-box {
+      background-color: #dcfce7;
+      border-color: #16a34a;
+    }
+
+    .stat-blurb-box.red-box {
+      background-color: #fee2e2;
+      border-color: #dc2626;
+    }
+
+    .stat-blurb-box.gold-box {
+      background-color: #fef3c7;
+      border-color: #f59e0b;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #334155;
+      margin-top: 4px;
+    }
+
+    /* Custom Teachable Machine Setup Box */
+    .model-box {
+      max-width: 720px;
+      margin: 0 auto;
+      background-color: #f0f9ff;
+      border: 3px solid #38bdf8;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .text-input {
+      width: 100%;
+      max-width: 440px;
+      padding: 9px 12px;
+      border: 3px solid #0284c7;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      margin: 6px auto;
+      display: inline-block;
+    }
+
     /* Interactive Teachable Machine Pose Trainer Grid */
     .trainer-grid {
       display: flex;
@@ -462,20 +540,6 @@
             ⏹ Stop Camera
           </button>
         </div>
-
-        <!-- Friendly Troubleshooting Card if Camera Permissions Are Blocked -->
-        <div id="camera-help-box" class="help-box">
-          <div class="help-heading">⚠️ Chromebook / Web Lab Camera Help</div>
-          <div class="help-step-blurb">
-            1. In Code.org Web Lab, click <strong>Share</strong> or <strong>Open in New Tab</strong> above the preview—embedded preview boxes often block webcams.
-          </div>
-          <div class="help-step-blurb">
-            2. On your Chromebook, click the <strong>Lock / Camera icon</strong> in the top-left Chrome address bar and set <strong>Camera</strong> to <strong>Allow</strong>.
-          </div>
-          <div class="help-step-blurb">
-            3. Close any other tab using your camera (like Google Meet or the Camera app) and click <strong>Start Camera &amp; Check Form</strong> again.
-          </div>
-        </div>
       </div>
 
       <!-- RIGHT: LIVE FORM VERDICT & ACCURACY PANEL -->
@@ -519,6 +583,60 @@
           <div class="step-title">1. Turn Sideways</div>
           <div class="step-desc">Rotate your non-racket shoulder toward the net to load torso power.</div>
         </div>
+        <div id="step-2-card" class="step-blurb-card">
+          <div class="step-title">2. High Elbow Lift</div>
+          <div class="step-desc">Raise your hitting elbow well above your shoulder like drawing a bow.</div>
+        </div>
+        <div id="step-3-card" class="step-blurb-card">
+          <div class="step-title">3. Reach &amp; Snap</div>
+          <div class="step-desc">Hit the shuttle at your highest reach and snap your wrist downward.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. LIVE AI JOINT & CLASS CONFIDENCE BOX -->
+    <div class="card-box">
+      <div class="section-heading">📊 Live AI Confidence &amp; Joint Angles</div>
+      <div id="label-container">
+        <div class="meter-blurb-box">
+          <div class="meter-header">Hitting Elbow Elevation: Waiting for camera...</div>
+          <div class="meter-track"><div class="meter-fill" style="width: 0%;"></div></div>
+        </div>
+        <div class="meter-blurb-box">
+          <div class="meter-header">Overhead Wrist Extension: Waiting for camera...</div>
+          <div class="meter-track"><div class="meter-fill" style="width: 0%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. SESSION SCOREBOARD BOX -->
+    <div class="card-box">
+      <div class="section-heading">🏅 Session Scoreboard</div>
+      <div class="three-col-grid" style="margin-bottom: 12px;">
+        <div class="stat-blurb-box green-box">
+          <div id="stat-proper" class="stat-value">0</div>
+          <div class="stat-label">Proper Smashes</div>
+        </div>
+        <div class="stat-blurb-box red-box">
+          <div id="stat-fix" class="stat-value">0</div>
+          <div class="stat-label">Needs Fix</div>
+        </div>
+        <div class="stat-blurb-box gold-box">
+          <div id="stat-accuracy" class="stat-value">0%</div>
+          <div class="stat-label">Form Accuracy</div>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" class="btn btn-sky" onclick="logSmashRep()">
+          ⚡ Log Current Smash Rep
+        </button>
+        <button type="button" class="btn btn-light" onclick="resetScoreboard()">
+          🔄 Reset Scoreboard
+        </button>
+      </div>
+    </div>
+
     <!-- 6. TEACHABLE MACHINE POSE TRAINER & MODEL LOADER BOX -->
     <div class="card-box">
       <div class="section-heading">🧠 Teachable Machine Pose AI Trainer &amp; Model Loader</div>
@@ -722,28 +840,36 @@
 
     // Start Chromebook / Laptop Webcam Immediately
     async function startCamera() {
-      const helpBox = document.getElementById("camera-help-box");
-      helpBox.style.display = "none";
       setStatusText("Requesting Webcam Permission...");
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setStatusText("Camera API Blocked in Preview");
-        helpBox.style.display = "block";
+        setStatusText("Webcam unavailable in this preview—open in a new browser tab.");
         return;
       }
 
       try {
-        mediaStream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: "user",
-            width: { ideal: 640 },
-            height: { ideal: 360 }
-          },
-          audio: false
-        });
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: "user",
+              width: { ideal: 640 },
+              height: { ideal: 360 }
+            },
+            audio: false
+          });
+        } catch (constraintErr) {
+          // Fallback to basic video constraints for Chromebooks/older webcams
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false
+          });
+        }
 
         videoElement.srcObject = mediaStream;
-        await videoElement.play();
+        videoElement.onloadedmetadata = () => {
+          videoElement.play().catch(() => {});
+        };
+        await videoElement.play().catch(() => {});
 
         document.getElementById("camera-placeholder").style.display = "none";
         canvasElement.style.display = "block";
@@ -774,8 +900,7 @@
         }
       } catch (err) {
         console.error("Webcam access error:", err);
-        setStatusText("Camera Blocked or Not Found");
-        helpBox.style.display = "block";
+        setStatusText("Camera blocked—allow camera access or open in a new tab.");
       }
     }
 
@@ -983,6 +1108,11 @@
 
       if (properProb >= 60) {
         updateVerdictUI("proper", properProb, "PROPER FORM!", "Your pose matches your trained Proper Smash Form (" + properProb + "% confidence)!");
+      } else {
+        updateVerdictUI("improper", improperProb, "FIX YOUR FORM", "Your pose matches your trained Improper Smash Form (" + improperProb + "% confidence). Raise your elbow!");
+      }
+    }
+
     // Draw Keypoints & Skeleton Overlay on Canvas (Blue dots & sky-blue lines)
     function drawPoseSkeleton(pose) {
       if (!pose || !pose.keypoints) return;
