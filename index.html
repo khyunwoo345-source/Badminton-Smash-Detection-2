@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SmashSense AI - Badminton Smash Form Analyzer</title>
+  <!-- Standard GitHub Pages CDN Scripts for TensorFlow.js, PoseNet, & Teachable Machine Pose -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.7.4/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/posenet@2.2.2/dist/posenet.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/pose@0.8/dist/teachablemachine-pose.min.js"></script>
   <style>
     /* Global Friendly Sky-Blue & Sunshine-Gold Theme */
     * {
@@ -669,6 +673,9 @@
         <button type="button" class="btn btn-purple" onclick="activateCustomPoseClassifier()">
           🚀 Train &amp; Activate Live Pose AI
         </button>
+        <button type="button" class="btn btn-gold" onclick="exportTrainedSamplesJson()">
+          💾 Export Pose Model (.json)
+        </button>
         <button type="button" class="btn btn-light" onclick="clearTrainedSamples()">
           🗑️ Clear Samples
         </button>
@@ -704,6 +711,7 @@
     let properPoseSamples = [];
     let improperPoseSamples = [];
     let isCustomTrainerActive = false;
+    const STORAGE_KEY = "smashsense_github_pose_model_v1";
 
     // Session tracking state
     let currentFormStatus = "neutral"; // "proper", "improper", or "neutral"
@@ -714,7 +722,28 @@
     const canvasElement = document.getElementById("canvas");
     const ctx = canvasElement.getContext("2d");
 
-    // Helper to load external JS libraries safely without crashing if blocked
+    // Restore any previously saved pose samples on GitHub Pages load
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.proper) && Array.isArray(parsed.improper)) {
+            properPoseSamples = parsed.proper;
+            improperPoseSamples = parsed.improper;
+            document.getElementById("proper-sample-count").textContent = properPoseSamples.length + " Pose Samples";
+            document.getElementById("improper-sample-count").textContent = improperPoseSamples.length + " Pose Samples";
+            if (properPoseSamples.length >= 3 && improperPoseSamples.length >= 3) {
+              isCustomTrainerActive = true;
+            }
+          }
+        }
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    });
+
+    // Helper to load external JS libraries safely if not already loaded via <head>
     function loadScriptSafe(src) {
       return new Promise((resolve, reject) => {
         if (document.querySelector('script[src="' + src + '"]')) {
@@ -729,8 +758,11 @@
       });
     }
 
-    // Load TensorFlow.js, PoseNet, & Teachable Machine Pose in the background
+    // Ensure TensorFlow.js, PoseNet, & Teachable Machine Pose are ready
     async function ensureAiLibrariesLoaded() {
+      if (window.posenet || window.tmPose) {
+        return true;
+      }
       try {
         if (!window.tf) {
           await loadScriptSafe("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.7.4/dist/tf.min.js");
@@ -745,6 +777,21 @@
       } catch (err) {
         console.warn("AI CDN blocked or offline; checking loaded globals:", err);
         return Boolean(window.posenet || window.tmPose);
+      }
+    }
+
+    // Attempt to load ./my_model/ automatically when hosted on GitHub Pages
+    async function tryAutoLoadDefaultModel() {
+      if (customModel || !window.tmPose) return;
+      try {
+        const modelURL = DEFAULT_MODEL_URL + "model.json";
+        const metadataURL = DEFAULT_MODEL_URL + "metadata.json";
+        customModel = await tmPose.load(modelURL, metadataURL);
+        maxPredictions = customModel.getTotalClasses();
+        setupPredictionMeters(maxPredictions);
+        setStatusText("Camera Active • Custom Teachable Machine Model Loaded!");
+      } catch (e) {
+        // No ./my_model/ folder in GitHub repo yet; built-in PoseNet & sample trainer will run
       }
     }
 
@@ -1051,13 +1098,45 @@
       }
       customModel = null;
       isCustomTrainerActive = true;
-      setStatusText("Custom Teachable Machine Pose Classifier Active!");
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          proper: properPoseSamples,
+          improper: improperPoseSamples
+        }));
+      } catch (e) {}
+      setStatusText("Custom Teachable Machine Pose Classifier Active & Saved!");
+    }
+
+    // Download trained pose samples as a JSON file to commit to your GitHub repo
+    function exportTrainedSamplesJson() {
+      if (properPoseSamples.length === 0 && improperPoseSamples.length === 0) {
+        setStatusText("Record Proper and Improper pose samples first before exporting!");
+        return;
+      }
+      const payload = JSON.stringify({
+        modelName: "SmashSense-Pose-Samples",
+        proper: properPoseSamples,
+        improper: improperPoseSamples
+      }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "smash_pose_samples.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setStatusText("Exported smash_pose_samples.json for GitHub!");
     }
 
     function clearTrainedSamples() {
       properPoseSamples = [];
       improperPoseSamples = [];
       isCustomTrainerActive = false;
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
       document.getElementById("proper-sample-count").textContent = "0 Pose Samples";
       document.getElementById("improper-sample-count").textContent = "0 Pose Samples";
       setStatusText("Cleared custom pose samples (using default biomechanics).");
