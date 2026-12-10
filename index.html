@@ -532,7 +532,7 @@
           </div>
           <!-- Hidden native video element for instant Chromebook/laptop webcam stream -->
           <video id="webcam-video" autoplay playsinline muted style="display: none;"></video>
-          <!-- Visible 640x360 (16:9) mirrored canvas with skeleton overlay -->
+          <!-- Visible 640x360 (16:9) mirrored canvas with blue skeletal tracking overlay -->
           <canvas id="canvas" width="640" height="360"></canvas>
         </div>
 
@@ -696,7 +696,7 @@
     </div>
   </div>
 
-  <!-- Dynamic Script Loader + Complete Webcam & Pose Logic -->
+  <!-- Complete Webcam, Blue Skeletal Tracking & Pose Classification Logic -->
   <script>
     const DEFAULT_MODEL_URL = "./my_model/";
     let customModel = null;
@@ -792,21 +792,6 @@
         setStatusText("Camera Active • Custom Teachable Machine Model Loaded!");
       } catch (e) {
         // No ./my_model/ folder in GitHub repo yet; built-in PoseNet & sample trainer will run
-      }
-    }
-
-    // Attempt to load ./my_model/ automatically if hosted alongside HTML
-    async function tryAutoLoadDefaultModel() {
-      if (customModel || !window.tmPose) return;
-      try {
-        const modelURL = DEFAULT_MODEL_URL + "model.json";
-        const metadataURL = DEFAULT_MODEL_URL + "metadata.json";
-        customModel = await tmPose.load(modelURL, metadataURL);
-        maxPredictions = customModel.getTotalClasses();
-        setupPredictionMeters(maxPredictions);
-        setStatusText("Camera Active • Custom Teachable Machine Model Loaded!");
-      } catch (e) {
-        // No local ./my_model/ folder present; built-in PoseNet biomechanics will run instead
       }
     }
 
@@ -924,7 +909,7 @@
         document.getElementById("stop-btn").style.display = "inline-block";
 
         isCameraRunning = true;
-        setStatusText("Camera Live • Loading Pose AI...");
+        setStatusText("Camera Live • Loading Blue Dot Skeletal AI...");
         renderLoop();
 
         // Load AI libraries asynchronously so video appears immediately
@@ -938,9 +923,9 @@
               inputResolution: { width: 257, height: 145 },
               multiplier: 0.75
             });
-            setStatusText("Camera Live • Built-in PoseNet AI Active!");
+            setStatusText("Camera Live • Blue Dot Skeletal Tracking Active!");
           } else if (customModel) {
-            setStatusText("Camera Live • Custom Smash Model Active!");
+            setStatusText("Camera Live • Custom Smash Model & Blue Dots Active!");
           }
         } else {
           setStatusText("Camera Live (AI blocked by school filter — check network)");
@@ -1192,13 +1177,13 @@
       }
     }
 
-    // Draw Keypoints & Skeleton Overlay on Canvas (Blue dots & sky-blue lines)
+    // Draw Keypoints & Skeleton Overlay on Canvas (High-visibility glowing blue dots & lines)
     function drawPoseSkeleton(pose) {
       if (!pose || !pose.keypoints) return;
-      const minConfidence = 0.35;
+      const minConfidence = 0.2;
       const kpMap = {};
 
-      // Draw blue skeleton bone lines first so blue joint dots sit cleanly on top
+      // Draw bright blue skeleton bone lines first so blue joint dots sit cleanly on top
       const connections = [
         ["leftShoulder", "rightShoulder"],
         ["leftShoulder", "leftElbow"],
@@ -1207,15 +1192,24 @@
         ["rightElbow", "rightWrist"],
         ["leftShoulder", "leftHip"],
         ["rightShoulder", "rightHip"],
-        ["leftHip", "rightHip"]
+        ["leftHip", "rightHip"],
+        ["nose", "leftEye"],
+        ["nose", "rightEye"],
+        ["leftEye", "leftEar"],
+        ["rightEye", "rightEar"]
       ];
 
       pose.keypoints.forEach(kp => {
         kpMap[kp.part] = kp;
       });
 
-      ctx.lineWidth = 4;
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineWidth = 5;
       ctx.strokeStyle = "#38bdf8";
+      ctx.shadowColor = "#0284c7";
+      ctx.shadowBlur = 8;
+
       connections.forEach(pair => {
         const a = kpMap[pair[0]];
         const b = kpMap[pair[1]];
@@ -1227,18 +1221,26 @@
         }
       });
 
-      // Draw bright blue dots on each detected body joint
+      // Draw large, high-contrast blue dots on every detected body joint
       pose.keypoints.forEach(kp => {
         if (kp.score >= minConfidence) {
+          // Outer soft blue halo ring
           ctx.beginPath();
-          ctx.arc(kp.position.x, kp.position.y, 7, 0, 2 * Math.PI);
-          ctx.fillStyle = "#0284c7";
+          ctx.arc(kp.position.x, kp.position.y, 12, 0, 2 * Math.PI);
+          ctx.fillStyle = "rgba(56, 189, 248, 0.38)";
+          ctx.fill();
+
+          // Inner solid royal-blue dot with crisp white border
+          ctx.beginPath();
+          ctx.arc(kp.position.x, kp.position.y, 8, 0, 2 * Math.PI);
+          ctx.fillStyle = "#2563eb";
           ctx.fill();
           ctx.lineWidth = 2.5;
           ctx.strokeStyle = "#ffffff";
           ctx.stroke();
         }
       });
+      ctx.restore();
     }
 
     // Handle Custom Teachable Machine Class Probabilities
